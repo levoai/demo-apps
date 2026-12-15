@@ -132,7 +132,7 @@ jobs:
 
       - name: Check the target is reachable
         run: |
-          code=$(curl -sk -o /dev/null -w "%{http_code}" -m 20 https://crapi-colorado-onprem.levoai.app/)
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 https://crapi-colorado-onprem.levoai.app/)
           echo "target returned $code"
           [ "$code" = "200" ] || { echo "::error::target is not serving traffic (HTTP $code)"; exit 1; }
 
