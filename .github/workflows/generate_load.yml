@@ -122,3 +122,52 @@ jobs:
           if ratio > 0.02:
               sys.exit(f"::error::{ratio:.2%} of requests failed through the gateway")
           CHECK
+
+  generate-crapi-load-colorado:
+    name: Generate crAPI load for Colorado on-prem
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check the target is reachable
+        run: |
+          code=$(curl -sk -o /dev/null -w "%{http_code}" -m 20 https://crapi-colorado-onprem.levoai.app/)
+          echo "target returned $code"
+          [ "$code" = "200" ] || { echo "::error::target is not serving traffic (HTTP $code)"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install locust
+        run: pip install --quiet locust
+
+      - name: Run Load against Colorado on-prem
+        run: |
+          locust -f crAPI/services/loadgen/locustfile.py \
+            --headless \
+            --host https://crapi-colorado-onprem.levoai.app \
+            --users 2 --spawn-rate 1 --run-time 10m \
+            --exit-code-on-error 0 \
+            --csv colorado-load
+
+      - name: Check the target carried the load
+        run: |
+          python3 - <<'CHECK'
+          import csv, sys
+
+          with open("colorado-load_stats.csv") as handle:
+              total = next(r for r in csv.DictReader(handle) if r["Name"] == "Aggregated")
+
+          requests = int(total["Request Count"])
+          failures = int(total["Failure Count"])
+          ratio = failures / requests if requests else 1.0
+
+          print(f"{requests} requests reached the target, {failures} failed ({ratio:.2%})")
+
+          if requests < 100:
+              sys.exit(f"::error::only {requests} requests reached the target; expected hundreds")
+          if ratio > 0.02:
+              sys.exit(f"::error::{ratio:.2%} of requests failed")
+          CHECK
