@@ -144,8 +144,6 @@ jobs:
         run: pip install --quiet locust
 
       - name: Run Load against Colorado on-prem
-        env:
-          CRAPI_VERIFY_TLS: "true"
         run: |
           locust -f crAPI/services/loadgen/locustfile.py \
             --headless \

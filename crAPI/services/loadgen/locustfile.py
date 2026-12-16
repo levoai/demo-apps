@@ -374,7 +374,7 @@ class QuickstartUser(HttpUser):
     #initializing user (logging in/applying coupon)
     def on_start(self):
 
-        self.client.verify = os.environ.get("CRAPI_VERIFY_TLS", "").lower() in ("1", "true", "yes")
+        self.client.verify = False
         
         self.merchant_id = random.choice(MERCHANT_IDS)
 
