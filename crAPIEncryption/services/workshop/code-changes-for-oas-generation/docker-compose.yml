@@ -178,7 +178,7 @@ services:
   
   mongodb:
     container_name: mongodb
-    image: 'mongo'
+    image: 'mongo:7.0'
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: crapisecretpassword
